@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Renewly">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -304,7 +304,7 @@ function installHint(){
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (standalone || localStorage.getItem('duely.hideInstall')) return '';
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  return `<div class="install"><img src="icons/icon-192.png" width="36" height="36" style="border-radius:9px" alt="">
+  return `<div class="install"><img src="icon-192.png" width="36" height="36" style="border-radius:9px" alt="">
     <div style="flex:1"><b>Add Renewly to your home screen</b><br>${ios ? 'Tap Share, then Add to Home Screen.' : 'Open the browser menu, then Install app or Add to Home screen.'}</div>
     <button class="iconbtn" style="box-shadow:none;width:32px;height:32px" data-hide-install aria-label="Hide">✕</button></div>`;
 }
@@ -314,7 +314,7 @@ function renderUpcoming(){
   const list = sorted().filter(d => !filter || d.thingId === filter);
   if (!S.things.length){
     app.innerHTML = `<div class="top"><h1>Renewly</h1></div>${installHint()}
-      <div class="empty"><img src="icons/icon-192.png" alt="">
+      <div class="empty"><img src="icon-192.png" alt="">
       <h2>Never miss a renewal</h2>
       <p>Add your houses and cars, then their insurance, MOT and other dates. Renewly shows what's coming up and reminds you.</p>
       <div class="btns"><button class="btn primary" data-new-thing="house">${ICON.house} Add a house</button><button class="btn primary" data-new-thing="car">${ICON.car} Add a car</button></div></div>`;
@@ -672,8 +672,8 @@ function updateBadge(){
 }
 async function notify(title, body, tag){
   try {
-    if (swReg && swReg.showNotification) await swReg.showNotification(title, {body, tag, icon:'icons/icon-192.png', badge:'icons/icon-192.png'});
-    else new Notification(title, {body, tag, icon:'icons/icon-192.png'});
+    if (swReg && swReg.showNotification) await swReg.showNotification(title, {body, tag, icon:'icon-192.png', badge:'icon-192.png'});
+    else new Notification(title, {body, tag, icon:'icon-192.png'});
   } catch(e){}
 }
 function checkReminders(){

@@ -1,5 +1,5 @@
-const CACHE = 'renewly-v4';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/icon.svg'];
+const CACHE = 'renewly-v5';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'renewly-data').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 // Network first for the app so updates arrive; cache as fallback so it opens offline.
@@ -40,6 +40,6 @@ self.addEventListener('push', e => {
     if (!m) m = await message();
     const count = (m.body.match(/\n/g) || []).length + 1;
     if (self.navigator.setAppBadge) self.navigator.setAppBadge(count).catch(() => {});
-    return self.registration.showNotification(m.title, {body: m.body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'renewly'});
+    return self.registration.showNotification(m.title, {body: m.body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'renewly'});
   })());
 });
