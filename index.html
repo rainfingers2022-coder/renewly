@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Renewly</title>
+<meta name="claude:search" content="A phone app for tracking renewal dates for houses, cars and people: home insurance, MOT, car insurance, car tax and more. Shows what is due next with a countdown, overdue and upcoming lists, costs a year and reminders. Clean banking-app style with bottom sheets.">
+<meta name="theme-color" content="#FFF8EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Renewly">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* colour */
+  --bg:#FFF8EC; --card:#FFFFFF; --ink:#1B1F3B; --ink2:#5A6178; --ink3:#8A90A3; --line:#F1E6D2;
+  --navy:#1B1F3B; --accent:#FFB43C; --accent-ink:#1B1F3B; --brand:#FFB43C;
+  --red:#E5484D; --red-bg:#FDECEC; --amber:#F2A11B; --amber-ink:#9A5B00; --amber-bg:#FFF4E0;
+  --green:#22A06B; --green-bg:#E5F6EE;
+  --house:#0E9F9A; --house-bg:#DDF4F2; --car:#4A5BE8; --car-bg:#E5E8FD; --other:#C2558A; --other-bg:#FAE6F0;
+  /* spacing */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px; --s10:40px;
+  /* radius */
+  --r-sm:12px; --r-md:18px; --r-lg:24px; --r-pill:999px;
+  /* shadow */
+  --sh1:0 1px 2px rgba(14,21,48,.05), 0 1px 1px rgba(14,21,48,.03);
+  --sh2:0 12px 40px rgba(14,21,48,.18);
+  /* type */
+  --f:'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --t-xs:12px; --t-sm:13px; --t-md:15px; --t-lg:17px; --t-xl:22px; --t-2xl:30px; --t-3xl:44px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:var(--t-md);-webkit-font-smoothing:antialiased}
+body{min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--car);outline-offset:2px;border-radius:8px}
+.num{font-variant-numeric:tabular-nums}
+.app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + var(--s4)) var(--s4) calc(env(safe-area-inset-bottom) + 110px)}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;margin:var(--s2) 0 var(--s5)}
+.top h1{font-size:var(--t-2xl);font-weight:800;letter-spacing:-.02em;margin:0}
+.iconbtn{width:44px;height:44px;border-radius:var(--r-pill);display:grid;place-items:center;background:var(--card);box-shadow:var(--sh1)}
+.iconbtn svg{width:22px;height:22px}
+
+/* hero */
+.hero{border-radius:var(--r-lg);padding:var(--s5);color:var(--ink);background:var(--brand);position:relative;overflow:hidden;margin-bottom:var(--s5)}
+.hero.overdue{background:#9E1F2A;color:#fff}
+.hero.overdue button.cta{background:rgba(255,255,255,.16);color:#fff}
+.hero .k{font-size:var(--t-sm);opacity:.75;font-weight:600}
+.hero .big{font-size:var(--t-3xl);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:var(--s2) 0 var(--s1)}
+.hero .big small{font-size:var(--t-xl);font-weight:700;letter-spacing:-.01em;opacity:.85;margin-left:6px}
+.hero .what{font-size:var(--t-lg);font-weight:700}
+.hero .when{font-size:var(--t-sm);opacity:.75;margin-top:2px}
+.hero .ring{position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;border:26px solid rgba(255,255,255,.18)}
+.hero button.cta{margin-top:var(--s4);background:var(--ink);color:#fff;font-weight:700;font-size:var(--t-sm);padding:10px 14px;border-radius:var(--r-pill);min-height:40px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);margin-bottom:var(--s6)}
+.stat{background:var(--card);border-radius:var(--r-md);padding:var(--s3) var(--s3);box-shadow:var(--sh1);display:flex;flex-direction:column;gap:2px}
+.stat b{font-size:var(--t-xl);font-weight:800;letter-spacing:-.02em}
+.stat span{font-size:var(--t-xs);color:var(--ink2);font-weight:600;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+
+/* sections and rows */
+.sec{font-size:var(--t-sm);font-weight:700;color:var(--ink2);margin:var(--s5) var(--s1) var(--s2);display:flex;justify-content:space-between}
+.list{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh1);overflow:hidden}
+.row{display:flex;align-items:center;gap:var(--s3);padding:14px var(--s4);width:100%;text-align:left;min-height:68px;position:relative}
+.row+.row::before{content:"";position:absolute;left:68px;right:0;top:0;border-top:1px solid var(--line)}
+.row:active{background:#FFFBF3}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative}
+.av svg{width:21px;height:21px}
+.av.house{background:var(--house-bg);color:var(--house)} .av.car{background:var(--car-bg);color:var(--car)} .av.other{background:var(--other-bg);color:var(--other)}
+.av .flag{position:absolute;right:-2px;top:-2px;width:14px;height:14px;border-radius:50%;border:2.5px solid #fff}
+.mid{flex:1;min-width:0}
+.mid .t{font-weight:700;font-size:var(--t-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mid .s{font-size:var(--t-sm);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.end{text-align:right;flex:none}
+.end .d{font-weight:800;font-size:var(--t-md)}
+.end .s{font-size:var(--t-xs);color:var(--ink3);margin-top:2px;font-weight:600}
+.st-over .end .d{color:var(--red)} .st-soon .end .d{color:var(--amber-ink)}
+.chev{color:var(--ink3);width:18px;height:18px;flex:none}
+
+/* things */
+.thing{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh1);margin-bottom:var(--s3);overflow:hidden}
+.thing-h{display:flex;align-items:center;gap:var(--s3);padding:var(--s4);width:100%;text-align:left}
+.thing-h .mid .t{font-size:var(--t-lg)}
+.pips{display:flex;gap:6px;flex-wrap:wrap;padding:0 var(--s4) var(--s4)}
+.pip{display:flex;align-items:center;gap:6px;font-size:var(--t-xs);font-weight:700;padding:6px 10px;border-radius:var(--r-pill);background:var(--bg);color:var(--ink2)}
+.pip.over{background:var(--red-bg);color:var(--red)} .pip.soon{background:var(--amber-bg);color:var(--amber-ink)} .pip.ok{background:var(--green-bg);color:#137049}
+.pip.missing{background:transparent;border:1.5px dashed var(--line);color:var(--ink3)}
+
+.filters{display:flex;gap:8px;overflow-x:auto;margin:-6px -16px 16px;padding:2px 16px 4px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.fchip{flex:none;min-height:40px;padding:0 14px 0 6px;border-radius:var(--r-pill);background:var(--card);box-shadow:var(--sh1);font-weight:700;font-size:var(--t-sm);display:flex;align-items:center;gap:8px;color:var(--ink2)}
+.fchip:first-child{padding-left:16px}
+.fchip.on{background:var(--ink);color:#fff}
+.mini{width:28px;height:28px;border-radius:50%;display:grid;place-items:center}.mini svg{width:15px;height:15px}
+.mini.house{background:var(--house-bg);color:var(--house)}.mini.car{background:var(--car-bg);color:var(--car)}.mini.other{background:var(--other-bg);color:var(--other)}
+/* empty */
+.empty{text-align:center;padding:var(--s10) var(--s5);background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh1)}
+.empty img{width:76px;height:76px;border-radius:18px;margin-bottom:var(--s4)}
+.empty h2{font-size:var(--t-xl);margin:0 0 var(--s2);letter-spacing:-.01em}
+.empty p{color:var(--ink2);margin:0 0 var(--s5);line-height:1.5}
+.btns{display:flex;gap:var(--s2);justify-content:center;flex-wrap:wrap}
+
+/* buttons */
+.btn{min-height:48px;padding:0 var(--s5);border-radius:var(--r-pill);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--bg);color:var(--ink)}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.accent{background:var(--accent);color:var(--accent-ink)}
+.btn.danger{background:var(--red-bg);color:var(--red)}
+.btn.block{width:100%}
+.btn svg{width:18px;height:18px}
+
+/* tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 var(--s4) calc(env(safe-area-inset-bottom) + 10px);pointer-events:none}
+.tabbar .in{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:var(--s2);pointer-events:auto}
+.tabs{flex:1;display:flex;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:var(--r-pill);box-shadow:var(--sh2);padding:6px}
+.tab{flex:1;min-height:48px;border-radius:var(--r-pill);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:var(--ink3)}
+.tab svg{width:20px;height:20px}
+.tab.on{background:var(--bg);color:var(--ink)}
+.fab{width:60px;height:60px;border-radius:50%;background:var(--ink);color:var(--brand);display:grid;place-items:center;box-shadow:0 10px 30px rgba(27,31,59,.35)}
+.fab svg{width:26px;height:26px}
+
+/* sheets */
+.scrim{position:fixed;inset:0;background:rgba(14,21,48,.38);z-index:40;opacity:0;transition:opacity .2s}
+.scrim.show{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:520px;margin:0 auto;background:var(--card);border-radius:28px 28px 0 0;max-height:92dvh;overflow:auto;padding:var(--s3) var(--s5) calc(env(safe-area-inset-bottom) + var(--s6));transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain}
+.sheet.show{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto var(--s4)}
+.sheet h2{font-size:var(--t-xl);font-weight:800;margin:0 0 var(--s4);letter-spacing:-.01em}
+.sheet .sub{color:var(--ink2);margin:-8px 0 var(--s4);font-size:var(--t-sm)}
+.field{margin-bottom:var(--s4)}
+.field label,.lbl{display:block;font-size:var(--t-sm);font-weight:700;color:var(--ink2);margin-bottom:6px}
+.inp{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;background:#fff;font-size:16px;font-weight:600}
+.inp:focus{outline:none;border-color:var(--car)}
+textarea.inp{min-height:84px;resize:vertical;font-weight:500}
+.money{position:relative}.money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--ink2)}.money .inp{padding-left:30px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.seg{display:flex;background:var(--bg);border-radius:var(--r-pill);padding:4px;gap:4px}
+.seg button{flex:1;min-height:44px;border-radius:var(--r-pill);font-weight:700;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button svg{width:18px;height:18px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh1)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:var(--r-pill);border:1.5px solid var(--line);font-weight:700;font-size:var(--t-sm);color:var(--ink2);background:#fff}
+.chip.on{border-color:var(--navy);background:var(--navy);color:#fff}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:56px}
+.toggle .tt{font-weight:700}.toggle .ts{font-size:var(--t-sm);color:var(--ink2)}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none;transition:background .2s;cursor:pointer}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.sw:checked{background:var(--green)}.sw:checked::after{transform:translateX(20px)}
+.actions{display:grid;gap:var(--s2);margin-top:var(--s5)}
+.actions.h{grid-template-columns:1fr 1fr}
+
+/* detail */
+.dhead{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s4)}
+.dhead .av{width:52px;height:52px}
+.dhead .t{font-size:var(--t-xl);font-weight:800;letter-spacing:-.01em}
+.dhead .s{color:var(--ink2);font-size:var(--t-sm);font-weight:600}
+.countdown{border-radius:var(--r-md);padding:var(--s4);margin-bottom:var(--s4);display:flex;align-items:center;gap:var(--s3)}
+.countdown .n{font-size:var(--t-2xl);font-weight:800;letter-spacing:-.02em;line-height:1}
+.countdown .l{font-size:var(--t-sm);font-weight:600}
+.countdown.over{background:var(--red-bg);color:var(--red)} .countdown.soon{background:var(--amber-bg);color:var(--amber-ink)} .countdown.ok{background:var(--green-bg);color:#137049}
+.kv{border:1.5px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.kv div{display:flex;justify-content:space-between;gap:var(--s3);padding:13px var(--s4);font-size:var(--t-md)}
+.kv div+div{border-top:1px solid var(--line)}
+.kv dt{color:var(--ink2);font-weight:600;margin:0}.kv dd{margin:0;font-weight:700;text-align:right;word-break:break-word}
+.kv a{color:var(--car);text-decoration:none}
+.hist{margin-top:var(--s4)}
+.hist .h{font-size:var(--t-sm);color:var(--ink2);display:flex;justify-content:space-between;padding:6px var(--s1)}
+.info{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink3);color:var(--ink3);font-size:12px;font-weight:800;display:inline-grid;place-items:center;font-style:normal}
+.tip{display:none;font-size:var(--t-sm);color:var(--ink2);background:var(--bg);padding:var(--s3);border-radius:var(--r-sm);margin-top:var(--s2);line-height:1.45}
+.tip.show{display:block}
+
+/* settings */
+.set{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh1);padding:var(--s1) var(--s4);margin-bottom:var(--s3)}
+.set .toggle+.toggle,.set .srow+.srow{border-top:1px solid var(--line)}
+.srow{display:flex;align-items:center;gap:var(--s3);min-height:58px;width:100%;text-align:left;font-weight:700}
+.srow .mid .s{font-weight:500;white-space:normal}
+.srow svg.i{width:22px;height:22px;color:var(--ink2);flex:none}
+.state{font-size:var(--t-sm);font-weight:700;padding:5px 10px;border-radius:var(--r-pill)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--r-pill);font-weight:700;font-size:var(--t-sm);opacity:0;transition:.25s;z-index:60;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.install{display:flex;gap:var(--s3);align-items:center;background:#fff;border:1.5px dashed var(--line);border-radius:var(--r-md);padding:var(--s3) var(--s4);margin-bottom:var(--s4);font-size:var(--t-sm);color:var(--ink2)}
+.install b{color:var(--ink)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<nav class="tabbar" aria-label="Main">
+  <div class="in">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="upcoming" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Upcoming</button>
+      <button class="tab" data-tab="things" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Things</button>
+      <button class="tab" data-tab="settings" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>Reminders</button>
+    </div>
+    <button class="fab" id="fab" aria-label="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+</nav>
+
+<div class="scrim hidden" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- icons ---------- */
+const ICON = {
+  house:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-3.5v-6h-7v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg>',
+  car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16.5H3.5v-4l2-5A2 2 0 0 1 7.4 6h9.2a2 2 0 0 1 1.9 1.5l2 5v4H19"/><path d="M3.5 12.5h17"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/><path d="M9.5 16.5h5"/></svg>',
+  other:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.6V5a1.5 1.5 0 0 1 1.5-1.5h7.6l8 8a1.5 1.5 0 0 1 0 2.1l-7.5 7.5a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8.5" cy="8.5" r="1.6"/></svg>',
+  chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13v5M9.5 15.5h5"/></svg>',
+  bell:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>',
+  down:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg>',
+  up:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m-4.5 4.5L12 4l4.5 4.5M5 20h14"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>',
+  calI:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+  phone:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/></svg>'
+};
+
+/* ---------- word list ---------- */
+const TYPES = {
+  house:{label:'House', plural:'Houses', namePh:'e.g. Home, Cottage, Flat', detailLabel:'Address', detailPh:'e.g. 12 Oak Road',
+    kinds:['Home insurance','Boiler service','Home emergency cover','Mortgage deal ends','Gas safety check','Electrical check (EICR)','Chimney sweep'],
+    suggest:['Home insurance','Boiler service','Mortgage deal ends']},
+  car:{label:'Car', plural:'Cars', namePh:'e.g. Golf, Family car', detailLabel:'Number plate', detailPh:'e.g. AB12 CDE',
+    kinds:['MOT','Car insurance','Car tax','Service','Breakdown cover','Finance ends','Warranty ends'],
+    suggest:['MOT','Car insurance','Car tax','Breakdown cover']},
+  other:{label:'Other', plural:'Other', namePh:'e.g. Family, Jeff, Dog, Phone', detailLabel:'Note', detailPh:'Optional',
+    kinds:['Passport','Driving licence','TV licence','Travel insurance','Pet insurance','Life insurance','Phone contract ends','Subscription','Warranty ends'],
+    suggest:['Passport','Driving licence']}
+};
+const PROVIDER_LABEL = k => /MOT|Service|Boiler|Gas|Electrical|Chimney/.test(k) ? 'Garage or company' : 'Provider';
+
+/* ---------- storage ---------- */
+const KEY = 'duely.v1';
+const blank = () => ({things:[], dates:[], settings:{lead:[30,7,0], notified:{}}});
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch(e){ S = blank(); }
+S.settings = Object.assign({lead:[30,7,0], notified:{}}, S.settings||{});
+const save = () => { localStorage.setItem(KEY, JSON.stringify(S)); updateBadge(); snapshot(); if (S.settings.push) syncPush(); };
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+
+/* ---------- dates ---------- */
+const DAY = 86400000;
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const daysTo = s => Math.round((parse(s) - today()) / DAY);
+const fmtLong = s => parse(s).toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long', year:'numeric'});
+const fmtShort = s => { const d = parse(s); const o = {weekday:'short', day:'numeric', month:'short'}; if (d.getFullYear() !== today().getFullYear()) o.year='numeric'; return d.toLocaleDateString('en-GB', o); };
+const addYear = s => { const d = parse(s); d.setFullYear(d.getFullYear()+1); return iso(d); };
+const status = n => n < 0 ? 'over' : n <= 30 ? 'soon' : 'ok';
+const STATUS_COL = {over:'var(--red)', soon:'var(--amber)', ok:'var(--green)'};
+const rel = n => n < 0 ? (n === -1 ? '1 day late' : `${-n} days late`) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 60 ? `${n} days` : n < 365 ? `${Math.round(n/30.4)} months` : (n < 548 ? '1 year' : `${Math.round(n/365)} years`);
+const money = v => v === '' || v == null || isNaN(v) ? '' : '£' + Number(v).toLocaleString('en-GB', {minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits:2});
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = (sel, el=document) => el.querySelector(sel);
+const thing = id => S.things.find(t => t.id === id);
+const dateById = id => S.dates.find(d => d.id === id);
+const sorted = () => S.dates.slice().sort((a,b) => a.due.localeCompare(b.due));
+let toastT;
+const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), 2200); };
+
+/* ---------- views ---------- */
+let tab = 'upcoming';
+let filter = null;
+const app = $('#app');
+
+function render(){
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  if (tab === 'upcoming'){ renderUpcoming(); const on = document.querySelector('.fchip.on'); if (on && filter) on.scrollIntoView({inline:'center', block:'nearest'}); }
+  else if (tab === 'things') renderThings();
+  else renderSettings();
+}
+
+function rowHTML(d){
+  const t = thing(d.thingId) || {type:'other', name:'Unknown'};
+  const n = daysTo(d.due), st = status(n);
+  const sub = [t.name, d.provider].filter(Boolean).join(' with ');
+  return `<button class="row st-${st}" data-open-date="${d.id}">
+    <span class="av ${t.type}">${ICON[t.type]}<i class="flag" style="background:${STATUS_COL[st]}"></i></span>
+    <span class="mid"><div class="t">${esc(d.kind)}</div><div class="s">${esc(sub)}</div></span>
+    <span class="end"><div class="d num">${rel(n)}</div><div class="s">${fmtShort(d.due)}</div></span>
+  </button>`;
+}
+
+function installHint(){
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone || localStorage.getItem('duely.hideInstall')) return '';
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return `<div class="install"><img src="icons/icon-192.png" width="36" height="36" style="border-radius:9px" alt="">
+    <div style="flex:1"><b>Add Renewly to your home screen</b><br>${ios ? 'Tap Share, then Add to Home Screen.' : 'Open the browser menu, then Install app or Add to Home screen.'}</div>
+    <button class="iconbtn" style="box-shadow:none;width:32px;height:32px" data-hide-install aria-label="Hide">✕</button></div>`;
+}
+
+function renderUpcoming(){
+  if (filter && !thing(filter)) filter = null;
+  const list = sorted().filter(d => !filter || d.thingId === filter);
+  if (!S.things.length){
+    app.innerHTML = `<div class="top"><h1>Renewly</h1></div>${installHint()}
+      <div class="empty"><img src="icons/icon-192.png" alt="">
+      <h2>Never miss a renewal</h2>
+      <p>Add your houses and cars, then their insurance, MOT and other dates. Renewly shows what's coming up and reminds you.</p>
+      <div class="btns"><button class="btn primary" data-new-thing="house">${ICON.house} Add a house</button><button class="btn primary" data-new-thing="car">${ICON.car} Add a car</button></div></div>`;
+    return;
+  }
+  const over = list.filter(d => daysTo(d.due) < 0);
+  const soon = list.filter(d => { const n = daysTo(d.due); return n >= 0 && n <= 30; });
+  const later = list.filter(d => daysTo(d.due) > 30);
+  const next = over[0] || soon[0] || later[0];
+  const yearCost = list.reduce((a,d) => a + (Number(d.cost)||0), 0);
+  const chips = S.things.length > 1 ? `<div class="filters" role="tablist">${[{id:'',name:'All'}].concat(S.things).map(t => `<button class="fchip ${(filter||'')===t.id?'on':''}" data-filter="${t.id}">${t.type?`<span class="mini ${t.type}">${ICON[t.type]}</span>`:''}${esc(t.name)}</button>`).join('')}</div>` : '';
+
+  let hero = '';
+  if (next){
+    const n = daysTo(next.due), t = thing(next.thingId) || {name:''};
+    const big = n < 0 ? `${-n}<small>${-n===1?'day':'days'} late</small>` : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n}<small>days</small>`;
+    hero = `<div class="hero ${n<0?'overdue':''}"><div class="ring"></div>
+      <div class="k">${n < 0 ? 'Overdue' : 'Next up'}</div>
+      <div class="big num">${big}</div>
+      <div class="what">${esc(next.kind)}, ${esc(t.name)}</div>
+      <div class="when">${fmtLong(next.due)}</div>
+      <button class="cta" data-open-date="${next.id}">View details</button></div>`;
+  } else {
+    hero = `<div class="hero"><div class="ring"></div><div class="k">All clear</div><div class="big">Nothing due</div><div class="when">Add dates to your houses and cars to see them here.</div></div>`;
+  }
+
+  const sec = (title, arr, note='') => arr.length ? `<div class="sec"><span>${title}</span><span>${note}</span></div><div class="list">${arr.map(rowHTML).join('')}</div>` : '';
+  app.innerHTML = `<div class="top"><h1>Upcoming</h1></div>${installHint()}${chips}${hero}
+    <div class="stats">
+      <div class="stat"><b class="num">${over.length}</b><span><i class="dot" style="background:var(--red)"></i>Overdue</span></div>
+      <div class="stat"><b class="num">${soon.length}</b><span><i class="dot" style="background:var(--amber)"></i>Next 30 days</span></div>
+      <div class="stat"><b class="num">${money(Math.round(yearCost)) || '£0'}</b><span>A year</span></div>
+    </div>
+    ${sec('Overdue', over)}${sec('Next 30 days', soon)}${sec('Later', later)}
+    ${!list.length ? (filter ? `<div class="empty"><h2>No dates for ${esc(thing(filter).name)}</h2><p>Add its first date.</p><button class="btn primary" data-add-date="${filter}" data-kind="">Add a date</button></div>` : `<div class="empty"><h2>No dates yet</h2><p>Open one of your things and add its first date.</p><button class="btn primary" data-tab-go="things">Go to Things</button></div>`) : ''}`;
+}
+
+function renderThings(){
+  const groups = ['house','car','other'].map(type => {
+    const ts = S.things.filter(t => t.type === type);
+    if (!ts.length) return '';
+    return `<div class="sec"><span>${TYPES[type].plural}</span><span>${ts.length}</span></div>` + ts.map(t => {
+      const ds = S.dates.filter(d => d.thingId === t.id).sort((a,b)=>a.due.localeCompare(b.due));
+      const have = new Set(ds.map(d=>d.kind));
+      const missing = TYPES[t.type].suggest.filter(k => !have.has(k));
+      const worst = ds.length ? status(Math.min(...ds.map(d=>daysTo(d.due)))) : null;
+      return `<div class="thing"><button class="thing-h" data-open-thing="${t.id}">
+        <span class="av ${t.type}">${ICON[t.type]}${worst?`<i class="flag" style="background:${STATUS_COL[worst]}"></i>`:''}</span>
+        <span class="mid"><div class="t">${esc(t.name)}</div><div class="s">${esc(t.detail || TYPES[t.type].label)}</div></span>${ICON.chev}</button>
+        <div class="pips">${ds.map(d => { const n = daysTo(d.due); return `<button class="pip ${status(n)}" data-open-date="${d.id}"><i class="dot" style="background:${STATUS_COL[status(n)]}"></i>${esc(d.kind)} ${rel(n).toLowerCase()}</button>`; }).join('')}
+        ${missing.map(k => `<button class="pip missing" data-add-date="${t.id}" data-kind="${esc(k)}">+ ${esc(k)}</button>`).join('')}</div></div>`;
+    }).join('');
+  }).join('');
+  app.innerHTML = `<div class="top"><h1>Things</h1><button class="iconbtn" data-new-thing="house" aria-label="Add a house, car or person"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    ${groups || `<div class="empty"><h2>Nothing here yet</h2><p>Start with a house or a car.</p><div class="btns"><button class="btn primary" data-new-thing="house">${ICON.house} Add a house</button><button class="btn primary" data-new-thing="car">${ICON.car} Add a car</button></div></div>`}
+    ${S.things.length ? `<div style="margin-top:20px"><button class="btn block" data-new-thing="other">${ICON.other} Add something else</button></div>` : ''}`;
+}
+
+function notifState(){
+  if (!('Notification' in window)) return {txt:'Add to home screen first', cls:'background:var(--amber-bg);color:var(--amber-ink)'};
+  if (Notification.permission === 'granted') return {txt: S.settings.push ? 'Push on' : 'On', cls:'background:var(--green-bg);color:#137049'};
+  if (Notification.permission === 'denied') return {txt:'Blocked', cls:'background:var(--red-bg);color:var(--red)'};
+  return {txt:'Turn on', cls:'background:var(--navy);color:#fff'};
+}
+
+function renderSettings(){
+  const ns = notifState(), L = S.settings.lead;
+  const tg = (v, t, s) => `<label class="toggle"><span><div class="tt">${t}</div><div class="ts">${s}</div></span><input type="checkbox" class="sw" data-lead="${v}" ${L.includes(v)?'checked':''}></label>`;
+  app.innerHTML = `<div class="top"><h1>Reminders</h1></div>
+    <div class="set"><button class="srow" id="notifBtn">${ICON.bell}<span class="mid"><div class="t">Notifications</div><div class="s">A month, a week and on the day</div></span><span class="state" style="${ns.cls}">${ns.txt}</span></button></div>
+    <div class="sec"><span>Remind me</span></div>
+    <div class="set">${tg(30,'A month before','30 days ahead, time to shop around')}${tg(7,'A week before','Last call')}${tg(0,'On the day','And every day it is late')}</div>
+    <div class="sec"><span>Push</span><button class="info" data-tip="tipPush" aria-label="About push">i</button></div>
+    <div class="tip" id="tipPush">Push wakes Renewly at 9am on reminder days, even when it is closed. A small Google Apps Script of yours does the waking. It only knows which days to send, not what your dates are.</div>
+    <div class="set"><button class="srow" id="pushBtn">${ICON.phone}<span class="mid"><div class="t">Push helper</div></span><span class="state" style="${pushCfg() ? 'background:var(--green-bg);color:#137049' : 'background:var(--bg);color:var(--ink2)'}">${pushCfg() ? 'Connected' : 'Not set up'}</span></button>
+      ${S.settings.push ? `<button class="srow" id="pushTest">${ICON.bell}<span class="mid"><div class="t">Send a test notification</div></span>${ICON.chev}</button>` : ''}</div>
+    <div class="sec"><span>Calendar alerts</span><button class="info" data-tip="tipCal" aria-label="About calendar alerts">i</button></div>
+    <div class="tip" id="tipCal">Adds every date to your phone's calendar with alerts at the times above, so you are reminded even if you don't open Renewly. If you change a date later, add it again.</div>
+    <div class="set"><button class="srow" id="calAll">${ICON.calI}<span class="mid"><div class="t">Add all dates to my calendar</div><div class="s">${S.dates.length} ${S.dates.length===1?'date':'dates'}</div></span>${ICON.chev}</button></div>
+    <div class="sec"><span>Backup</span><button class="info" data-tip="tipBak" aria-label="About backup">i</button></div>
+    <div class="tip" id="tipBak">Your dates are saved on this phone only. Save a backup file now and then, to move to a new phone or share with someone at home.</div>
+    <div class="set"><button class="srow" id="exportBtn">${ICON.down}<span class="mid"><div class="t">Save a backup</div></span>${ICON.chev}</button>
+      <button class="srow" id="importBtn">${ICON.up}<span class="mid"><div class="t">Restore from a backup</div></span>${ICON.chev}</button></div>
+    <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+    <p style="text-align:center;color:var(--ink3);font-size:12px;margin-top:28px">Renewly 1.1</p>`;
+}
+
+/* ---------- sheets ---------- */
+const sheet = $('#sheet'), scrim = $('#scrim');
+function openSheet(html){
+  sheet.innerHTML = `<div class="grab"></div>` + html;
+  scrim.classList.remove('hidden');
+  requestAnimationFrame(() => { scrim.classList.add('show'); sheet.classList.add('show'); });
+  sheet.scrollTop = 0;
+}
+function closeSheet(){
+  scrim.classList.remove('show'); sheet.classList.remove('show');
+  setTimeout(() => scrim.classList.add('hidden'), 250);
+}
+scrim.addEventListener('click', closeSheet);
+
+function thingSheet(type, id){
+  const t = id ? thing(id) : {type, name:'', detail:''};
+  let ty = t.type;
+  const draw = () => {
+    const T = TYPES[ty];
+    openSheet(`<h2>${id ? 'Edit' : 'Add'} ${T.label.toLowerCase()}</h2>
+      ${id ? '' : `<div class="field"><div class="seg" id="tySeg">${['house','car','other'].map(k=>`<button data-ty="${k}" class="${k===ty?'on':''}">${ICON[k]}${TYPES[k].label}</button>`).join('')}</div></div>`}
+      <div class="field"><label for="tName">Name</label><input class="inp" id="tName" placeholder="${T.namePh}" value="${esc(t.name)}" autocomplete="off"></div>
+      <div class="field"><label for="tDetail">${T.detailLabel}</label><input class="inp" id="tDetail" placeholder="${T.detailPh}" value="${esc(t.detail)}" autocomplete="off" ${ty==='car'?'style="text-transform:uppercase"':''}></div>
+      ${id ? '' : `<div class="field"><span class="lbl">Dates to track</span><div class="chips" id="kChips">${T.kinds.map(k=>`<button class="chip ${T.suggest.includes(k)?'on':''}" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div></div>`}
+      <div class="actions"><button class="btn primary block" id="tSave">${id ? 'Save' : 'Add ' + T.label.toLowerCase()}</button>
+      ${id ? `<button class="btn danger block" id="tDel">Delete ${T.label.toLowerCase()} and its dates</button>` : ''}</div>`);
+    const seg = $('#tySeg', sheet);
+    if (seg) seg.addEventListener('click', e => { const b = e.target.closest('[data-ty]'); if (!b) return; t.name = $('#tName',sheet).value; t.detail = $('#tDetail',sheet).value; ty = b.dataset.ty; draw(); });
+    const chips = $('#kChips', sheet);
+    if (chips) chips.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) b.classList.toggle('on'); });
+    $('#tSave', sheet).onclick = () => {
+      const name = $('#tName',sheet).value.trim();
+      if (!name){ $('#tName',sheet).focus(); toast('Give it a name'); return; }
+      let detail = $('#tDetail',sheet).value.trim(); if (ty==='car') detail = detail.toUpperCase();
+      if (id){ Object.assign(t, {name, detail}); save(); closeSheet(); render(); toast('Saved'); return; }
+      const nt = {id:uid(), type:ty, name, detail};
+      S.things.push(nt); save();
+      const kinds = [...sheet.querySelectorAll('#kChips .chip.on')].map(b=>b.dataset.k);
+      if (kinds.length) startDateQueue(nt.id, kinds);
+      else { closeSheet(); tab='things'; render(); toast(`${name} added`); }
+    };
+    const del = $('#tDel', sheet);
+    if (del) del.onclick = () => {
+      if (del.dataset.sure){ S.things = S.things.filter(x=>x.id!==id); S.dates = S.dates.filter(d=>d.thingId!==id); save(); closeSheet(); render(); toast('Deleted'); }
+      else { del.dataset.sure = 1; del.textContent = 'Tap again to delete'; }
+    };
+  };
+  draw();
+}
+
+/* after adding a thing, walk through its dates one by one */
+function startDateQueue(thingId, kinds){
+  const q = kinds.slice(), total = q.length;
+  const next = () => {
+    if (!q.length){ closeSheet(); tab='upcoming'; render(); toast('All set'); return; }
+    const k = q.shift();
+    dateSheet({thingId, kind:k}, {step: total - q.length, total, onDone: next, onSkip: next});
+  };
+  next();
+}
+
+function dateSheet(pre, opts={}){
+  const editing = pre.id ? dateById(pre.id) : null;
+  const d = editing ? {...editing} : {thingId: pre.thingId || (S.things[0]||{}).id, kind: pre.kind || '', due:'', provider:'', cost:'', ref:'', phone:'', notes:'', remind:true};
+  const draw = () => {
+    const t = thing(d.thingId); if (!t){ thingSheet('house'); return; }
+    const T = TYPES[t.type];
+    const custom = d.kind && !T.kinds.includes(d.kind);
+    openSheet(`${opts.total ? `<div class="sub" style="margin:0 0 6px">${t.name}, ${opts.step} of ${opts.total}</div>` : ''}
+      <h2>${editing ? 'Edit date' : (opts.total ? esc(d.kind) : 'Add a date')}</h2>
+      ${!editing && !opts.total ? `<div class="field"><span class="lbl">For</span><div class="chips" id="thChips">${S.things.map(x=>`<button class="chip ${x.id===d.thingId?'on':''}" data-th="${x.id}">${esc(x.name)}</button>`).join('')}</div></div>` : ''}
+      ${opts.total ? '' : `<div class="field"><span class="lbl">What</span><div class="chips" id="kdChips">${T.kinds.map(k=>`<button class="chip ${k===d.kind?'on':''}" data-k="${esc(k)}">${esc(k)}</button>`).join('')}<button class="chip ${custom?'on':''}" data-k="__other">Something else</button></div>
+        <input class="inp ${custom?'':'hidden'}" id="dKindOther" style="margin-top:10px" placeholder="What is it?" value="${custom?esc(d.kind):''}"></div>`}
+      <div class="field"><label for="dDue">${d.kind==='MOT'?'MOT due':'Due or renews on'}</label><input class="inp" type="date" id="dDue" value="${d.due}"></div>
+      <div class="two"><div class="field"><label for="dProv">${PROVIDER_LABEL(d.kind)}</label><input class="inp" id="dProv" value="${esc(d.provider)}" placeholder="e.g. Admiral" autocomplete="off"></div>
+      <div class="field"><label for="dCost">Cost a year</label><div class="money"><span>£</span><input class="inp num" id="dCost" inputmode="decimal" value="${esc(d.cost)}" placeholder="0"></div></div></div>
+      <div class="two"><div class="field"><label for="dRef">Policy or ref no.</label><input class="inp" id="dRef" value="${esc(d.ref)}" autocomplete="off"></div>
+      <div class="field"><label for="dPhone">Phone</label><input class="inp" id="dPhone" type="tel" value="${esc(d.phone)}" autocomplete="off"></div></div>
+      <div class="field"><label for="dNotes">Notes</label><textarea class="inp" id="dNotes" placeholder="${d.kind==='Car tax'?'e.g. Paid monthly by Direct Debit':'Anything worth remembering'}">${esc(d.notes)}</textarea></div>
+      <label class="toggle"><span><div class="tt">Remind me</div><div class="ts">Turn off for things that renew on their own</div></span><input type="checkbox" class="sw" id="dRemind" ${d.remind!==false?'checked':''}></label>
+      <div class="actions ${opts.total?'h':''}">${opts.total ? `<button class="btn" id="dSkip">Skip</button>` : ''}<button class="btn primary ${opts.total?'':'block'}" id="dSave">Save</button></div>
+      ${editing ? `<div class="actions"><button class="btn danger block" id="dDel">Delete this date</button></div>` : ''}`);
+    const collect = () => {
+      d.due = $('#dDue',sheet).value; d.provider = $('#dProv',sheet).value.trim(); d.cost = $('#dCost',sheet).value.replace(/[£,\s]/g,'');
+      d.ref = $('#dRef',sheet).value.trim(); d.phone = $('#dPhone',sheet).value.trim(); d.notes = $('#dNotes',sheet).value.trim(); d.remind = $('#dRemind',sheet).checked;
+      const o = $('#dKindOther',sheet); if (o && !o.classList.contains('hidden')) d.kind = o.value.trim();
+    };
+    const thc = $('#thChips',sheet);
+    if (thc) thc.addEventListener('click', e => { const b = e.target.closest('[data-th]'); if (!b) return; collect(); d.thingId = b.dataset.th; if (!TYPES[thing(d.thingId).type].kinds.includes(d.kind)) d.kind=''; draw(); });
+    const kc = $('#kdChips',sheet);
+    if (kc) kc.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; collect();
+      if (b.dataset.k === '__other'){ d.kind = d.kind && !T.kinds.includes(d.kind) ? d.kind : ' '; draw(); const o=$('#dKindOther',sheet); o.classList.remove('hidden'); o.value = d.kind.trim(); o.focus(); return; }
+      d.kind = b.dataset.k; draw(); });
+    $('#dSave',sheet).onclick = () => {
+      collect();
+      if (!d.kind){ toast('Choose what the date is for'); return; }
+      if (!d.due){ $('#dDue',sheet).focus(); toast('Add the date'); return; }
+      if (d.cost && isNaN(Number(d.cost))){ toast('Cost should be a number'); return; }
+      if (editing) Object.assign(editing, d); else S.dates.push({...d, id:uid(), history:[]});
+      save();
+      if (opts.onDone) opts.onDone(); else { closeSheet(); render(); toast('Saved'); }
+    };
+    const sk = $('#dSkip',sheet); if (sk) sk.onclick = opts.onSkip;
+    const del = $('#dDel',sheet);
+    if (del) del.onclick = () => {
+      if (del.dataset.sure){ S.dates = S.dates.filter(x=>x.id!==editing.id); save(); closeSheet(); render(); toast('Deleted'); }
+      else { del.dataset.sure = 1; del.textContent = 'Tap again to delete'; }
+    };
+  };
+  draw();
+}
+
+function detailSheet(id){
+  const d = dateById(id); if (!d) return;
+  const t = thing(d.thingId) || {type:'other', name:''};
+  const n = daysTo(d.due), st = status(n);
+  const rows = [
+    [PROVIDER_LABEL(d.kind), esc(d.provider)],
+    ['Cost a year', money(d.cost)],
+    ['Policy or ref no.', esc(d.ref)],
+    ['Phone', d.phone ? `<a href="tel:${esc(d.phone.replace(/\s/g,''))}">${esc(d.phone)}</a>` : ''],
+    ['Reminders', d.remind===false ? 'Off' : ''],
+  ].filter(r => r[1]);
+  const prev = (d.history||[]).slice(-3).reverse();
+  openSheet(`<div class="dhead"><span class="av ${t.type}">${ICON[t.type]}</span><div><div class="t">${esc(d.kind)}</div><div class="s">${esc(t.name)}${t.detail?', '+esc(t.detail):''}</div></div></div>
+    <div class="countdown ${st}"><div class="n num">${n<0? -n : n===0?'0':n}</div><div><div class="l">${n<0?(n===-1?'day late':'days late'):n===0?'Due today':n===1?'day to go':'days to go'}</div><div class="l" style="opacity:.8;font-weight:500">${fmtLong(d.due)}</div></div></div>
+    ${rows.length ? `<dl class="kv">${rows.map(r=>`<div><dt>${r[0]}</dt><dd class="num">${r[1]}</dd></div>`).join('')}</dl>` : ''}
+    ${d.notes ? `<p style="color:var(--ink2);line-height:1.5;white-space:pre-wrap;margin:14px 4px 0">${esc(d.notes)}</p>` : ''}
+    ${prev.length ? `<div class="hist"><div class="lbl" style="margin:0 4px 4px">Before</div>${prev.map(h=>`<div class="h num"><span>${fmtShort(h.due)}${h.provider?', '+esc(h.provider):''}</span><b>${money(h.cost)}</b></div>`).join('')}</div>` : ''}
+    <div class="actions"><button class="btn accent block" id="renewBtn">${ICON.refresh} Mark as renewed</button></div>
+    <div class="actions h" style="margin-top:8px"><button class="btn" id="calBtn">${ICON.cal} Calendar</button><button class="btn" id="editBtn">Edit</button></div>`);
+  $('#renewBtn',sheet).onclick = () => renewSheet(id);
+  $('#calBtn',sheet).onclick = () => shareICS([d], `${d.kind} ${t.name}`);
+  $('#editBtn',sheet).onclick = () => dateSheet({id});
+}
+
+function renewSheet(id){
+  const d = dateById(id), t = thing(d.thingId);
+  openSheet(`<h2>Renewed ${esc(d.kind)}</h2><p class="sub">${esc(t.name)}. Last time ${fmtShort(d.due)}${d.cost?', '+money(d.cost):''}.</p>
+    <div class="field"><label for="rDue">Next due on</label><input class="inp" type="date" id="rDue" value="${addYear(d.due)}"></div>
+    <div class="two"><div class="field"><label for="rProv">${PROVIDER_LABEL(d.kind)}</label><input class="inp" id="rProv" value="${esc(d.provider)}"></div>
+    <div class="field"><label for="rCost">New cost a year</label><div class="money"><span>£</span><input class="inp num" id="rCost" inputmode="decimal" value="${esc(d.cost)}"></div></div></div>
+    <div class="field"><label for="rRef">Policy or ref no.</label><input class="inp" id="rRef" value="${esc(d.ref)}"></div>
+    <div class="actions"><button class="btn primary block" id="rSave">Save</button></div>`);
+  $('#rSave',sheet).onclick = () => {
+    const due = $('#rDue',sheet).value; if (!due){ toast('Add the next date'); return; }
+    d.history = d.history || []; d.history.push({due:d.due, provider:d.provider, cost:d.cost});
+    d.due = due; d.provider = $('#rProv',sheet).value.trim(); d.cost = $('#rCost',sheet).value.replace(/[£,\s]/g,''); d.ref = $('#rRef',sheet).value.trim();
+    save(); closeSheet(); render(); toast(`Next due ${fmtShort(due)}`);
+  };
+}
+
+function addSheet(){
+  if (!S.things.length){ thingSheet('house'); return; }
+  openSheet(`<h2>Add</h2>
+    <div class="actions" style="margin-top:0"><button class="btn primary block" id="aDate">${ICON.cal} A date</button></div>
+    <div class="actions" style="grid-template-columns:repeat(3,1fr);margin-top:8px">${['house','car','other'].map(k=>`<button class="btn" data-new-thing="${k}" style="flex-direction:column;gap:2px;min-height:72px;padding:8px;border-radius:18px">${ICON[k]}${TYPES[k].label}</button>`).join('')}</div>`);
+  $('#aDate',sheet).onclick = () => dateSheet({});
+}
+
+/* ---------- calendar (.ics) ---------- */
+function icsFor(list){
+  const L = S.settings.lead.length ? S.settings.lead : [30,7,0];
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const fold = s => s.replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n');
+  const ev = list.map(d => {
+    const t = thing(d.thingId) || {name:''};
+    const start = d.due.replace(/-/g,''); const end = iso(new Date(parse(d.due).getTime()+DAY)).replace(/-/g,'');
+    const desc = [d.provider && `${PROVIDER_LABEL(d.kind)}: ${d.provider}`, d.cost && `Cost: ${money(d.cost)}`, d.ref && `Ref: ${d.ref}`, d.phone && `Phone: ${d.phone}`, d.notes].filter(Boolean).join('\n');
+    const alarms = d.remind===false ? [] : L.map(n => `BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${fold(d.kind+', '+t.name)}\r\nTRIGGER:${n===0?'PT9H':`-P${n-1}DT15H`}\r\nEND:VALARM`);
+    return [`BEGIN:VEVENT`,`UID:${d.id}-${start}@duely`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${start}`,`DTEND;VALUE=DATE:${end}`,
+      `SUMMARY:${fold(d.kind+' due, '+t.name)}`, desc && `DESCRIPTION:${fold(desc)}`, ...alarms, `END:VEVENT`].filter(Boolean).join('\r\n');
+  });
+  return `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Renewly//EN\r\nCALSCALE:GREGORIAN\r\n${ev.join('\r\n')}\r\nEND:VCALENDAR\r\n`;
+}
+function shareICS(list, name){
+  if (!list.length){ toast('No dates to add yet'); return; }
+  const blob = new Blob([icsFor(list)], {type:'text/calendar'});
+  const fname = (name||'renewly').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase() + '.ics';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  if (!/iphone|ipad|ipod/i.test(navigator.userAgent)) a.download = fname;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 60000);
+}
+
+/* ---------- backup ---------- */
+function exportData(){
+  const blob = new Blob([JSON.stringify({app:'duely', version:1, saved:new Date().toISOString(), things:S.things, dates:S.dates}, null, 2)], {type:'application/json'});
+  const name = `renewly-backup-${iso(today())}.json`;
+  const file = new File([blob], name, {type:'application/json'});
+  if (navigator.canShare && navigator.canShare({files:[file]})) { navigator.share({files:[file], title:'Renewly backup'}).catch(()=>{}); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+}
+function importData(file){
+  const r = new FileReader();
+  r.onload = () => {
+    try { const j = JSON.parse(r.result); if (!Array.isArray(j.things) || !Array.isArray(j.dates)) throw 0;
+      S.things = j.things; S.dates = j.dates; save(); render(); toast(`Restored ${j.dates.length} dates`);
+    } catch(e){ toast("That file isn't a Renewly backup"); }
+  };
+  r.readAsText(file);
+}
+
+/* ---------- push (via the Apps Script helper) ---------- */
+const PUSH_BAKED = null; // {u: web app address, k: key, p: public key} once connected
+const pushCfg = () => { try { return JSON.parse(localStorage.getItem('renewly.push')) || PUSH_BAKED; } catch(e){ return PUSH_BAKED; } };
+const b64ToBytes = s => { const b = atob(s.replace(/-/g,'+').replace(/_/g,'/') + '='.repeat((4 - s.length % 4) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+function reminderDays(){
+  const L = S.settings.lead, t = iso(today()), out = new Set();
+  S.dates.forEach(d => {
+    if (d.remind === false) return;
+    L.forEach(n => { if (n > 0){ const x = parse(d.due); x.setDate(x.getDate() - n); out.add(iso(x)); } });
+    if (L.includes(0)) for (let i = 0; i <= 14; i++){ const x = parse(d.due); x.setDate(x.getDate() + i); out.add(iso(x)); }
+  });
+  return [...out].filter(x => x >= t).sort();
+}
+async function getSub(){ return swReg && swReg.pushManager ? swReg.pushManager.getSubscription() : null; }
+async function pushCall(action, extra = {}){
+  const c = pushCfg(), sub = await getSub();
+  if (!c || !sub) return null;
+  const r = await fetch(c.u, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({key:c.k, action, sub:sub.toJSON()}, extra))});
+  return r.json();
+}
+let syncT;
+function syncPush(){ clearTimeout(syncT); syncT = setTimeout(() => pushCall('register', {days: reminderDays()}).catch(()=>{}), 800); }
+async function subscribePush(){
+  const c = pushCfg();
+  if (!c || !swReg || !swReg.pushManager) return false;
+  try {
+    let sub = await swReg.pushManager.getSubscription();
+    if (!sub) sub = await swReg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey: b64ToBytes(c.p)});
+    const r = await pushCall('register', {days: reminderDays()});
+    S.settings.push = !!(r && r.ok); save();
+    return S.settings.push;
+  } catch(e){ return false; }
+}
+function snapshot(){
+  if (!('caches' in window)) return;
+  caches.open('renewly-data').then(c => c.put('data.json', new Response(JSON.stringify({things:S.things, dates:S.dates, lead:S.settings.lead}), {headers:{'Content-Type':'application/json'}}))).catch(()=>{});
+}
+function pushSheet(){
+  const c = pushCfg();
+  openSheet(`<h2>Push helper</h2><p class="sub">Paste the connection code from your Google Apps Script.</p>
+    <div class="field"><textarea class="inp" id="pCode" placeholder="eyJ1Ijoi..." style="font-family:ui-monospace,monospace;font-size:13px">${c ? esc(btoa(JSON.stringify(c))) : ''}</textarea></div>
+    <div class="actions"><button class="btn primary block" id="pSave">Connect</button>${c ? '<button class="btn danger block" id="pOff">Disconnect</button>' : ''}</div>`);
+  $('#pSave', sheet).onclick = async () => {
+    let cfg;
+    try { cfg = JSON.parse(atob($('#pCode', sheet).value.trim())); if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(cfg.u) || !cfg.k || !cfg.p) throw 0; }
+    catch(e){ toast("That code doesn't look right"); return; }
+    localStorage.setItem('renewly.push', JSON.stringify(cfg));
+    closeSheet();
+    if ('Notification' in window && Notification.permission === 'granted'){ toast(await subscribePush() ? 'Push reminders are on' : 'Could not reach the helper'); }
+    else toast('Connected. Now turn on notifications');
+    render();
+  };
+  const off = $('#pOff', sheet);
+  if (off) off.onclick = async () => { await pushCall('remove').catch(()=>{}); localStorage.removeItem('renewly.push'); S.settings.push = false; save(); closeSheet(); render(); toast('Disconnected'); };
+}
+
+/* ---------- notifications and badge ---------- */
+let swReg = null;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => { swReg = r; snapshot(); if (S.settings.push) syncPush(); checkReminders(); }).catch(()=>{});
+
+function dueForBadge(){ return S.dates.filter(d => d.remind!==false && daysTo(d.due) <= 30).length; }
+function updateBadge(){
+  const n = dueForBadge();
+  if ('setAppBadge' in navigator){ (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(()=>{}); }
+}
+async function notify(title, body, tag){
+  try {
+    if (swReg && swReg.showNotification) await swReg.showNotification(title, {body, tag, icon:'icons/icon-192.png', badge:'icons/icon-192.png'});
+    else new Notification(title, {body, tag, icon:'icons/icon-192.png'});
+  } catch(e){}
+}
+function checkReminders(){
+  updateBadge();
+  if (!('Notification' in window) || Notification.permission !== 'granted' || S.settings.push) return;
+  const L = S.settings.lead.slice().sort((a,b)=>b-a), N = S.settings.notified;
+  const todayIso = iso(today());
+  S.dates.forEach(d => {
+    if (d.remind===false) return;
+    const n = daysTo(d.due), t = thing(d.thingId) || {name:''};
+    const hit = L.filter(x => n <= x);
+    if (!hit.length) return;
+    const lead = Math.min(...hit);
+    const key = `${d.id}|${d.due}|${lead}` + (n < 0 ? '|' + todayIso : '');
+    if (N[key]) return;
+    N[key] = 1;
+    const when = n < 0 ? `${-n} ${-n===1?'day':'days'} late` : n === 0 ? 'due today' : `due in ${n} ${n===1?'day':'days'}`;
+    notify(`${d.kind}, ${t.name}`, `${when[0].toUpperCase()+when.slice(1)}, ${fmtLong(d.due)}${d.provider?'. With '+d.provider:''}`, d.id);
+  });
+  save();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden){ checkReminders(); render(); } });
+
+async function askNotif(){
+  if (!('Notification' in window)){
+    toast(/iphone|ipad|ipod/i.test(navigator.userAgent) ? 'Add Renewly to your home screen first' : 'Not supported in this browser'); return; }
+  if (Notification.permission === 'denied'){ toast('Allow notifications for Renewly in your phone settings'); return; }
+  const p = await Notification.requestPermission();
+  render();
+  if (p === 'granted'){
+    if (pushCfg() && await subscribePush()){ toast('Push reminders are on'); render(); return; }
+    notify('Renewly', 'Reminders are on', 'renewly-on'); checkReminders();
+  }
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('button, [data-tip]'); if (!el) return;
+  if (el.dataset.filter !== undefined){ filter = el.dataset.filter || null; render(); return; }
+  if (el.dataset.tab){ tab = el.dataset.tab; render(); window.scrollTo(0,0); return; }
+  if (el.dataset.tabGo){ tab = el.dataset.tabGo; render(); return; }
+  if (el.dataset.openDate){ detailSheet(el.dataset.openDate); return; }
+  if (el.dataset.openThing){ thingDetail(el.dataset.openThing); return; }
+  if (el.dataset.newThing){ thingSheet(el.dataset.newThing); return; }
+  if (el.dataset.addDate){ dateSheet({thingId:el.dataset.addDate, kind:el.dataset.kind}); return; }
+  if (el.dataset.tip){ $('#'+el.dataset.tip).classList.toggle('show'); return; }
+  if (el.hasAttribute('data-hide-install')){ localStorage.setItem('duely.hideInstall','1'); render(); return; }
+  if (el.id === 'fab'){ addSheet(); return; }
+  if (el.id === 'notifBtn'){ askNotif(); return; }
+  if (el.id === 'pushBtn'){ pushSheet(); return; }
+  if (el.id === 'pushTest'){ toast('Sending...'); pushCall('test').then(r => toast(r && r.ok ? 'Sent. It should arrive in a moment' : 'Could not send. Try reconnecting')).catch(() => toast('Could not reach the helper')); return; }
+  if (el.id === 'calAll'){ shareICS(sorted(), 'renewly-all-dates'); return; }
+  if (el.id === 'exportBtn'){ exportData(); return; }
+  if (el.id === 'importBtn'){ $('#importFile').click(); return; }
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset.lead !== undefined){
+    const v = Number(e.target.dataset.lead), L = new Set(S.settings.lead);
+    e.target.checked ? L.add(v) : L.delete(v); S.settings.lead = [...L].sort((a,b)=>b-a); save(); return;
+  }
+  if (e.target.id === 'importFile' && e.target.files[0]) importData(e.target.files[0]);
+});
+
+function thingDetail(id){
+  const t = thing(id); if (!t) return;
+  const ds = S.dates.filter(d=>d.thingId===id).sort((a,b)=>a.due.localeCompare(b.due));
+  const total = ds.reduce((a,d)=>a+(Number(d.cost)||0),0);
+  openSheet(`<div class="dhead"><span class="av ${t.type}">${ICON[t.type]}</span><div style="flex:1"><div class="t">${esc(t.name)}</div><div class="s">${esc(t.detail||TYPES[t.type].label)}${total?`, ${money(Math.round(total))} a year`:''}</div></div><button class="btn" id="thEdit" style="min-height:40px;padding:0 14px">Edit</button></div>
+    ${ds.length ? `<div class="list" style="box-shadow:none;border:1.5px solid var(--line)">${ds.map(rowHTML).join('')}</div>` : `<p class="sub" style="margin:0">No dates yet.</p>`}
+    <div class="actions"><button class="btn primary block" id="thAdd">${ICON.cal} Add a date</button></div>`);
+  $('#thEdit',sheet).onclick = () => thingSheet(t.type, id);
+  $('#thAdd',sheet).onclick = () => dateSheet({thingId:id});
+}
+
+render();
+updateBadge();
+})();
+</script>
+</body>
+</html>
