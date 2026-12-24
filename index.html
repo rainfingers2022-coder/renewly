@@ -104,6 +104,10 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .fchip.on{background:var(--ink);color:#fff}
 .mini{width:28px;height:28px;border-radius:50%;display:grid;place-items:center}.mini svg{width:15px;height:15px}
 .mini.house{background:var(--house-bg);color:var(--house)}.mini.car{background:var(--car-bg);color:var(--car)}.mini.other{background:var(--other-bg);color:var(--other)}
+.qf-hint{color:var(--ink2);line-height:1.5;margin:0 0 18px;font-size:var(--t-md)}.qf-hint a{color:var(--ink);font-weight:700}
+.qfcard{display:flex;align-items:center;gap:var(--s3);width:100%;text-align:left;background:var(--ink);color:#fff;border-radius:var(--r-lg);padding:var(--s4);margin-bottom:var(--s3)}
+.qfcard .ic{width:44px;height:44px;border-radius:50%;background:var(--brand);color:var(--ink);display:grid;place-items:center;flex:none;font-weight:800}
+.qfcard .s{opacity:.75;font-size:var(--t-sm);margin-top:2px;white-space:normal}
 /* empty */
 .empty{text-align:center;padding:var(--s10) var(--s5);background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh1)}
 .empty img{width:76px;height:76px;border-radius:18px;margin-bottom:var(--s4)}
@@ -220,6 +224,7 @@ const ICON = {
   house:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-3.5v-6h-7v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg>',
   car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16.5H3.5v-4l2-5A2 2 0 0 1 7.4 6h9.2a2 2 0 0 1 1.9 1.5l2 5v4H19"/><path d="M3.5 12.5h17"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/><path d="M9.5 16.5h5"/></svg>',
   other:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.6V5a1.5 1.5 0 0 1 1.5-1.5h7.6l8 8a1.5 1.5 0 0 1 0 2.1l-7.5 7.5a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8.5" cy="8.5" r="1.6"/></svg>',
+  list:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 7 2 2 3-3M4 15l2 2 3-3M12 8h8M12 16h8"/></svg>',
   chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
   cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13v5M9.5 15.5h5"/></svg>',
   bell:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>',
@@ -242,6 +247,58 @@ const TYPES = {
     kinds:['Passport','Driving licence','TV licence','Travel insurance','Pet insurance','Life insurance','Phone contract ends','Subscription','Warranty ends'],
     suggest:['Passport','Driving licence']}
 };
+/* ---------- quick fill checklist (UK) ---------- */
+const L_ = (href, txt) => `<a href="${href}" target="_blank" rel="noopener">${txt}</a>`;
+const nextJan31 = () => { const t = today(); const y = (t.getMonth() === 0 && t.getDate() <= 31) ? t.getFullYear() : t.getFullYear() + 1; return `${y}-01-31`; };
+const CHECK = {
+  house: [
+    {k:'Home insurance', hint:'The renewal date is on your policy schedule or last renewal letter.', cost:1},
+    {k:'Mortgage deal ends', hint:'The date your fixed or tracker rate ends. It is on your mortgage offer or annual statement. Start looking at new deals 6 months before.', prov:'Lender'},
+    {k:'Boiler service', hint:'Usually a year after the last one. Check the sticker on the boiler or the engineer\'s invoice.', prov:'Engineer', cost:1},
+    {k:'Home emergency cover', hint:'Boiler and plumbing cover, such as British Gas HomeCare. The date is on your plan documents.', cost:1},
+    {k:'Energy tariff ends', hint:'Only if you are on a fixed gas or electricity deal. The end date is on your bill or in the supplier\'s app.', prov:'Supplier', cost:1},
+    {k:'Broadband contract ends', hint:'In your provider\'s app or online account. Prices usually go up after this date.', cost:1},
+    {k:'TV licence', hint:'The expiry date is on your licence, or check at ' + L_('https://www.tvlicensing.co.uk','tvlicensing.co.uk') + '.', cost:1},
+    {k:'Landlord insurance', need:'let', hint:'Only if this house is let. The renewal date is on your policy schedule.', cost:1},
+    {k:'Gas safety check', need:'let', hint:'A legal must every 12 months if the house is let. The date is on the last Gas Safety Record (CP12).', prov:'Engineer', cost:1},
+    {k:'Electrical check (EICR)', hint:'Every 5 years if the house is let, and about every 10 years if not. The date is on the last report.', prov:'Electrician', cost:1},
+    {k:'EPC certificate', hint:'Lasts 10 years and is needed to let or sell. Look it up free at ' + L_('https://www.gov.uk/find-energy-certificate','gov.uk/find-energy-certificate') + '.', noProv:1},
+    {k:'Tenancy ends', need:'let', hint:'Only if let. The end of the fixed term is on the tenancy agreement.', prov:'Tenant or agent'},
+    {k:'Service charge or ground rent', need:'lease', hint:'Leasehold only. The due date is on the managing agent\'s bill.', prov:'Managing agent', cost:1},
+    {k:'Chimney sweep', need:'fire', hint:'Once a year if you use a wood burner or open fire.', prov:'Sweep', cost:1},
+    {k:'Smoke and CO alarms', hint:'Alarms need replacing every 10 years. The date is printed on the back of each one.', noProv:1}
+  ],
+  car: [
+    {k:'MOT', hint:'Look it up free at ' + L_('https://www.gov.uk/check-mot-history','gov.uk/check-mot-history') + ' with the number plate. Cars need one from 3 years old.', prov:'Garage', cost:1},
+    {k:'Car insurance', hint:'The renewal date is on your certificate or policy schedule.', cost:1},
+    {k:'Car tax', hint:'Check free at ' + L_('https://www.gov.uk/check-vehicle-tax','gov.uk/check-vehicle-tax') + '. It renews every year, even when paid by Direct Debit.', noProv:1, cost:1},
+    {k:'Service', hint:'In the service book, the car\'s app or the last garage invoice. Usually yearly or by mileage.', prov:'Garage', cost:1},
+    {k:'Breakdown cover', hint:'AA, RAC, Green Flag or a bank account perk. The date is on your membership.', cost:1},
+    {k:'Finance ends', hint:'The end date of a PCP or loan, on your finance agreement. With PCP, decide about the final payment before then.', prov:'Finance company'},
+    {k:'Warranty ends', hint:'On the warranty booklet or the dealer\'s paperwork.', prov:'Dealer'},
+    {k:'Parking permit', hint:'Residents\' or work permits. The expiry is on the permit or your council account.', prov:'Council', cost:1}
+  ],
+  other: [
+    {k:'Passport', need:'person', hint:'The expiry date is on the photo page. Many countries want 6 months left on it, so renew early.', noProv:1, dl:'Expires on'},
+    {k:'Driving licence', need:'person', hint:'The photocard needs renewing every 10 years. The date is at 4b on the front.', noProv:1, dl:'Expires on'},
+    {k:'GHIC card', need:'person', hint:'Health cover for trips in Europe. The expiry is on the card. It is free from ' + L_('https://www.nhs.uk/using-the-nhs/healthcare-abroad/apply-for-a-free-uk-global-health-insurance-card-ghic/','the NHS') + ', so avoid sites that charge.', noProv:1, dl:'Expires on'},
+    {k:'Travel insurance', need:'person', hint:'Annual policies renew yearly. Check your policy, or your bank account benefits.', cost:1},
+    {k:'Life insurance', need:'person', hint:'The date your cover ends, on the policy schedule.', cost:1, dl:'Cover ends on'},
+    {k:'Phone contract ends', need:'person', hint:'In your network\'s app. Switching to SIM only after this date often saves money.', prov:'Network', cost:1},
+    {k:'Self Assessment tax return', need:'person', hint:'Due by 31 January each year if you file one.', noProv:1, def:nextJan31},
+    {k:'Savings or ISA fixed term ends', need:'person', hint:'When a fixed rate account or bond matures. The money often drops to a low rate afterwards.', prov:'Bank'},
+    {k:'Pet insurance', need:'pet', hint:'The renewal date is on your policy schedule.', cost:1},
+    {k:'Pet vaccinations', need:'pet', hint:'The yearly booster. The date is on the vaccination card from the vet.', prov:'Vet', cost:1},
+    {k:'Railcard', need:'person', hint:'The expiry is on the card or in the app.', noProv:1, cost:1},
+    {k:'Subscription', need:'person', hint:'Yearly ones such as Amazon Prime, software or memberships. Give it a name.', custom:1, cost:1}
+  ]
+};
+const PROFILE = {
+  house: [['let','Let out to tenants','Adds landlord insurance, gas safety and tenancy dates'],['lease','Leasehold','Adds service charge or ground rent'],['fire','Wood burner or open fire','Adds the chimney sweep']],
+  other: [['pet','This is a pet','Asks pet insurance and vaccinations instead of passports and licences']]
+};
+const qfOk = (t, c) => { if (!c.need) return true; const f = t.flags || {}; return c.need === 'person' ? !f.pet : !!f[c.need]; };
+Object.keys(CHECK).forEach(t => { TYPES[t].kinds = [...new Set(CHECK[t].map(c => c.k).concat(TYPES[t].kinds))]; });
 const PROVIDER_LABEL = k => /MOT|Service|Boiler|Gas|Electrical|Chimney/.test(k) ? 'Garage or company' : 'Provider';
 
 /* ---------- storage ---------- */
@@ -317,7 +374,8 @@ function renderUpcoming(){
       <div class="empty"><img src="icon-192.png" alt="">
       <h2>Never miss a renewal</h2>
       <p>Add your houses and cars, then their insurance, MOT and other dates. Renewly shows what's coming up and reminds you.</p>
-      <div class="btns"><button class="btn primary" data-new-thing="house">${ICON.house} Add a house</button><button class="btn primary" data-new-thing="car">${ICON.car} Add a car</button></div></div>`;
+      <div class="btns"><button class="btn accent" id="qfOpen2">${ICON.list} Quick fill everything</button></div>
+      <div class="btns" style="margin-top:10px"><button class="btn" data-new-thing="house">${ICON.house} Add a house</button><button class="btn" data-new-thing="car">${ICON.car} Add a car</button></div></div>`;
     return;
   }
   const over = list.filter(d => daysTo(d.due) < 0);
@@ -359,7 +417,7 @@ function renderThings(){
     return `<div class="sec"><span>${TYPES[type].plural}</span><span>${ts.length}</span></div>` + ts.map(t => {
       const ds = S.dates.filter(d => d.thingId === t.id).sort((a,b)=>a.due.localeCompare(b.due));
       const have = new Set(ds.map(d=>d.kind));
-      const missing = TYPES[t.type].suggest.filter(k => !have.has(k));
+      const missing = TYPES[t.type].suggest.filter(k => !have.has(k) && !(t.skip || []).includes(k));
       const worst = ds.length ? status(Math.min(...ds.map(d=>daysTo(d.due)))) : null;
       return `<div class="thing"><button class="thing-h" data-open-thing="${t.id}">
         <span class="av ${t.type}">${ICON[t.type]}${worst?`<i class="flag" style="background:${STATUS_COL[worst]}"></i>`:''}</span>
@@ -369,6 +427,7 @@ function renderThings(){
     }).join('');
   }).join('');
   app.innerHTML = `<div class="top"><h1>Things</h1><button class="iconbtn" data-new-thing="house" aria-label="Add a house, car or person"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    ${S.things.length ? (() => { const n = qfQueue().length; return n ? `<button class="qfcard" id="qfOpen"><span class="ic">${ICON.list}</span><span class="mid"><div class="t" style="font-weight:800">Quick fill</div><div class="s">${n} things worth checking. Skip what you don't need.</div></span>${ICON.chev}</button>` : ''; })() : ''}
     ${groups || `<div class="empty"><h2>Nothing here yet</h2><p>Start with a house or a car.</p><div class="btns"><button class="btn primary" data-new-thing="house">${ICON.house} Add a house</button><button class="btn primary" data-new-thing="car">${ICON.car} Add a car</button></div></div>`}
     ${S.things.length ? `<div style="margin-top:20px"><button class="btn block" data-new-thing="other">${ICON.other} Add something else</button></div>` : ''}`;
 }
@@ -399,7 +458,7 @@ function renderSettings(){
     <div class="set"><button class="srow" id="exportBtn">${ICON.down}<span class="mid"><div class="t">Save a backup</div></span>${ICON.chev}</button>
       <button class="srow" id="importBtn">${ICON.up}<span class="mid"><div class="t">Restore from a backup</div></span>${ICON.chev}</button></div>
     <input type="file" id="importFile" accept="application/json,.json" class="hidden">
-    <p style="text-align:center;color:var(--ink3);font-size:12px;margin-top:28px">Renewly 1.1</p>`;
+    <p style="text-align:center;color:var(--ink3);font-size:12px;margin-top:28px">Renewly 1.2</p>`;
 }
 
 /* ---------- sheets ---------- */
@@ -555,11 +614,92 @@ function renewSheet(id){
 }
 
 function addSheet(){
-  if (!S.things.length){ thingSheet('house'); return; }
+  if (!S.things.length){ quickFill(); return; }
   openSheet(`<h2>Add</h2>
-    <div class="actions" style="margin-top:0"><button class="btn primary block" id="aDate">${ICON.cal} A date</button></div>
+    <div class="actions" style="margin-top:0"><button class="btn primary block" id="aDate">${ICON.cal} A date</button><button class="btn accent block" id="aQuick">${ICON.list} Quick fill</button></div>
     <div class="actions" style="grid-template-columns:repeat(3,1fr);margin-top:8px">${['house','car','other'].map(k=>`<button class="btn" data-new-thing="${k}" style="flex-direction:column;gap:2px;min-height:72px;padding:8px;border-radius:18px">${ICON[k]}${TYPES[k].label}</button>`).join('')}</div>`);
   $('#aDate',sheet).onclick = () => dateSheet({});
+  $('#aQuick',sheet).onclick = () => quickFill();
+}
+
+/* ---------- quick fill ---------- */
+function qfQueue(){
+  const q = [];
+  ['house','car','other'].forEach(type => S.things.filter(t => t.type === type).forEach(t => {
+    const have = new Set(S.dates.filter(d => d.thingId === t.id).map(d => d.kind)), skip = new Set(t.skip || []);
+    if (PROFILE[type] && !t.asked) q.push({thingId: t.id, profile: true});
+    CHECK[type].forEach(c => { if ((c.custom || !have.has(c.k)) && !skip.has(c.k) && (!t.asked || qfOk(t, c))) q.push({thingId: t.id, c}); });
+  }));
+  return q;
+}
+function quickFill(){
+  const sec = type => {
+    const ts = S.things.filter(t => t.type === type);
+    return `<div class="field"><span class="lbl">${TYPES[type].plural}</span><div class="chips">${ts.map(t => `<span class="chip on" style="display:inline-flex;align-items:center">${esc(t.name)}</span>`).join('')}
+      <button class="chip" data-qf-add="${type}">+ Add ${TYPES[type].label.toLowerCase()}</button></div>
+      <div class="qf-add hidden" id="qfa-${type}" style="display:flex;gap:8px;margin-top:8px"><input class="inp" placeholder="${TYPES[type].namePh}" autocomplete="off"><button class="btn primary" data-qf-save="${type}">Add</button></div></div>`;
+  };
+  const n = qfQueue().length;
+  openSheet(`<h2>Quick fill</h2><p class="sub">I'll go through everything worth tracking, one thing at a time. Skip anything you don't have to hand, or mark it as not needed.</p>
+    ${sec('house')}${sec('car')}${sec('other')}
+    <p class="sub" style="margin:0 0 4px">${n ? `Up to ${n} questions. Anything that doesn't apply is one tap to skip.` : 'Add a house, car or person to start.'}</p>
+    <div class="actions"><button class="btn primary block" id="qfGo" ${n ? '' : 'disabled style="opacity:.4"'}>Start</button></div>`);
+  sheet.querySelectorAll('[data-qf-add]').forEach(b => b.onclick = () => { const r = $('#qfa-' + b.dataset.qfAdd, sheet); r.classList.remove('hidden'); r.querySelector('input').focus(); });
+  sheet.querySelectorAll('[data-qf-save]').forEach(b => b.onclick = () => {
+    const type = b.dataset.qfSave, inp = $('#qfa-' + type, sheet).querySelector('input'), name = inp.value.trim();
+    if (!name){ inp.focus(); return; }
+    S.things.push({id: uid(), type, name, detail: ''}); save(); quickFill();
+  });
+  $('#qfGo', sheet).onclick = () => { const q = qfQueue(); if (q.length) qfStep(q, 0, {saved:0, skipped:0, notNeeded:0}); };
+}
+function qfStep(q, i, tally){
+  if (i >= q.length){
+    closeSheet(); tab = 'upcoming'; render();
+    toast(`Done. ${tally.saved} added, ${tally.skipped} skipped`);
+    return;
+  }
+  const {thingId, c} = q[i], t = thing(thingId);
+  if (!t || (c && t.asked && !qfOk(t, c))) return qfStep(q, i + 1, tally);
+  const pct = Math.round(i / q.length * 100);
+  const bar = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--brand)"></div></div><span class="num" style="font-size:13px;font-weight:700;color:var(--ink2)">${i + 1} of ${q.length}</span><button class="btn" id="qfStop" style="min-height:36px;padding:0 12px;font-size:13px">Finish later</button></div>`;
+  if (q[i].profile){
+    const f = t.flags || {};
+    openSheet(`${bar}<div class="dhead" style="margin-bottom:8px"><span class="av ${t.type}">${ICON[t.type]}</span><div><div class="s">A quick question first</div><div class="t">About ${esc(t.name)}</div></div></div>
+      <p class="qf-hint">Tick what applies, so I only ask about things that matter.</p>
+      <div class="set" style="box-shadow:none;border:1.5px solid var(--line)">${PROFILE[t.type].map(([k, l, d]) => `<label class="toggle"><span><div class="tt">${l}</div><div class="ts">${d}</div></span><input type="checkbox" class="sw" data-flag="${k}" ${f[k] ? 'checked' : ''}></label>`).join('')}</div>
+      <div class="actions"><button class="btn primary block" id="qNext">Next</button></div>`);
+    $('#qfStop', sheet).onclick = () => { closeSheet(); render(); };
+    $('#qNext', sheet).onclick = () => {
+      t.flags = {}; sheet.querySelectorAll('[data-flag]').forEach(x => { if (x.checked) t.flags[x.dataset.flag] = true; });
+      t.asked = true; save(); qfStep(q, i + 1, tally);
+    };
+    return;
+  }
+  openSheet(`${bar}
+    <div class="dhead" style="margin-bottom:8px"><span class="av ${t.type}">${ICON[t.type]}</span><div><div class="s">${esc(t.name)}</div><div class="t">${esc(c.k)}</div></div></div>
+    <p class="qf-hint">${c.hint}</p>
+    ${c.custom ? `<div class="field"><label for="qName">Name</label><input class="inp" id="qName" placeholder="e.g. Amazon Prime" autocomplete="off"></div>` : ''}
+    <div class="field"><label for="qDue">${c.dl || 'Due or renews on'}</label><input class="inp" type="date" id="qDue" value="${c.def ? c.def() : ''}"></div>
+    ${c.noProv && !c.cost ? '' : `<div class="two">${c.noProv ? '' : `<div class="field"><label for="qProv">${c.prov || 'Provider'}</label><input class="inp" id="qProv" autocomplete="off"></div>`}
+      ${c.cost ? `<div class="field"><label for="qCost">Cost a year</label><div class="money"><span>£</span><input class="inp num" id="qCost" inputmode="decimal" placeholder="0"></div></div>` : ''}</div>`}
+    <div class="field"><label for="qRef">Policy or ref no. <span style="font-weight:500">(optional)</span></label><input class="inp" id="qRef" autocomplete="off"></div>
+    <div class="actions h"><button class="btn" id="qSkip">Skip for now</button><button class="btn primary" id="qSave">Save</button></div>
+    <div class="actions" style="margin-top:6px"><button class="btn block" id="qNo" style="background:none;color:var(--ink2);min-height:44px">Not needed for ${esc(t.name)}</button></div>`);
+  const next = () => qfStep(q, i + 1, tally);
+  $('#qfStop', sheet).onclick = () => { closeSheet(); render(); toast(`${tally.saved} added. Pick up where you left off any time`); };
+  $('#qSkip', sheet).onclick = () => { tally.skipped++; next(); };
+  $('#qNo', sheet).onclick = () => { t.skip = [...new Set((t.skip || []).concat(c.k))]; save(); tally.notNeeded++; next(); };
+  $('#qSave', sheet).onclick = () => {
+    const due = $('#qDue', sheet).value;
+    const kind = c.custom ? ($('#qName', sheet).value.trim()) : c.k;
+    if (c.custom && !kind){ $('#qName', sheet).focus(); toast('Give it a name'); return; }
+    if (!due){ $('#qDue', sheet).focus(); toast('Add the date, or tap Skip for now'); return; }
+    const v = id => { const e = $(id, sheet); return e ? e.value.trim() : ''; };
+    const cost = v('#qCost').replace(/[£,\s]/g, '');
+    if (cost && isNaN(Number(cost))){ toast('Cost should be a number'); return; }
+    S.dates.push({id: uid(), thingId, kind, due, provider: v('#qProv'), cost, ref: v('#qRef'), phone: '', notes: '', remind: true, history: []});
+    save(); tally.saved++; next();
+  };
 }
 
 /* ---------- calendar (.ics) ---------- */
@@ -722,6 +862,7 @@ document.addEventListener('click', e => {
   if (el.dataset.tip){ $('#'+el.dataset.tip).classList.toggle('show'); return; }
   if (el.hasAttribute('data-hide-install')){ localStorage.setItem('duely.hideInstall','1'); render(); return; }
   if (el.id === 'fab'){ addSheet(); return; }
+  if (el.id === 'qfOpen' || el.id === 'qfOpen2'){ quickFill(); return; }
   if (el.id === 'notifBtn'){ askNotif(); return; }
   if (el.id === 'pushBtn'){ pushSheet(); return; }
   if (el.id === 'pushTest'){ toast('Sending...'); pushCall('test').then(r => toast(r && r.ok ? 'Sent. It should arrive in a moment' : 'Could not send. Try reconnecting')).catch(() => toast('Could not reach the helper')); return; }
